@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicPulse — Social Analytics & Action Network</title>
+  <style>
+    :root {
+      --bg-app: #0b0f19;
+      --bg-surface: #121826;
+      --bg-card: #182032;
+      --bg-elevated: #1f2940;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --secondary: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.14);
+      --secondary: #4f46e5;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #e11d48;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 1.1rem;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.72rem; color: var(--text-secondary); display: block; }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .nav-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .nav-btn.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.3);
+      font-weight: 600;
+    }
+    .nav-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .nav-btn.active .nav-badge {
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 700;
+    }
+
+    .sidebar-profile {
+      margin-top: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .pill.accent {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 24px 28px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      color: #fff;
+      border: none;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-success {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.7rem; font-weight: 800; margin: 4px 0; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.8rem; color: var(--success); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid Layouts */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active, .chip:hover {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Post Cards */
+    .feed-list { display: flex; flex-direction: column; gap: 16px; }
+    .issue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+    .issue-card:hover { border-color: var(--border-strong); }
+    .issue-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .author-info { display: flex; align-items: center; gap: 10px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-high { background: rgba(251, 113, 133, 0.15); color: var(--danger); }
+    .badge-med { background: rgba(251, 191, 36, 0.15); color: var(--warning); }
+    .badge-low { background: rgba(52, 211, 153, 0.15); color: var(--success); }
+    .badge-cat { background: rgba(129, 140, 248, 0.16); color: var(--secondary); }
+    .badge-match { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+
+    .issue-title { font-size: 1.12rem; font-weight: 700; margin-bottom: 6px; }
+    .issue-desc { font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 14px; }
+
+    .progress-wrap {
+      background: var(--bg-elevated);
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .issue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .comments-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .comments-box.open { display: block; }
+    .comment-item {
+      padding: 8px 10px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+    .comment-form input, .input-field, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .input-field:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Canvas containers */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 300px;
+    }
+    .network-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.06), transparent 70%);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Bottleneck & Insights */
+    .insight-item {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--accent);
+      margin-bottom: 10px;
+      font-size: 0.87rem;
+    }
+    .insight-item.warn { border-left-color: var(--danger); }
+    .insight-item.good { border-left-color: var(--success); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; }
+
+    /* Simulator sliders */
+    .slider-row { margin-bottom: 16px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    /* Chat Drawer / Squad Room */
+    .chat-log {
+      height: 260px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-msg {
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      background: var(--bg-elevated);
+    }
+    .chat-msg.me {
+      align-self: flex-end;
+      background: var(--accent-glow);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+    }
+    .toast {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @media (max-width: 1024px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .analytics-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CP</div>
+        <div>
+          <h1>CivicPulse</h1>
+          <span>Social Analytics &amp; Action</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="feed">
+          <span>🌐 Action Feed</span>
+          <span class="nav-badge" id="badgeFeedCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="network">
+          <span>🕸️ Social Graph</span>
+          <span class="nav-badge" id="badgeGraphNodes">0</span>
+        </button>
+        <button class="nav-btn" data-view="analytics">
+          <span>📊 Social Analytics</span>
+          <span class="nav-badge">Live</span>
+        </button>
+        <button class="nav-btn" data-view="simulator">
+          <span>🧪 Impact Simulator</span>
+          <span class="nav-badge">AI</span>
+        </button>
+        <button class="nav-btn" data-view="workspace">
+          <span>🤝 Squads &amp; Profile</span>
+          <span class="nav-badge" id="badgeSquads">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-profile">
+        <div class="profile-row">
+          <div class="avatar" id="userAvatar" style="background: linear-gradient(135deg,#0284c7,#6366f1);">AK</div>
+          <div>
+            <div style="font-weight:700; font-size:0.92rem;" id="userNameDisplay">Aarav Kapoor</div>
+            <div style="font-size:0.76rem; color:var(--text-secondary);" id="userRoleDisplay">Civic Data Strategist</div>
+          </div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-secondary);">
+          Impact Score: <strong style="color:var(--success);" id="userScoreDisplay">140</strong> pts
+        </div>
+        <div class="skill-pills" id="sidebarSkills"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search real-world issues, skills, cities, or changemakers..." />
+        </div>
+        <div class="topbar-actions">
+          <button class="btn" id="themeToggleBtn">☀️ Light Mode</button>
+          <button class="btn" id="resetDataBtn" title="Restore initial sample dataset">↺ Reset Data</button>
+          <button class="btn btn-primary" id="openNewIssueBtn">+ Launch Initiative</button>
+        </div>
+      </header>
+
+      <!-- Global Live KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Initiatives</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiResolvedSub">0 resolved this cycle</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Social Mobilization</div>
+          <div class="kpi-val" id="kpiVolunteers">0</div>
+          <div class="kpi-sub">Active squad commitments</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Community Urgency Index</div>
+          <div class="kpi-val" id="kpiUrgency">0%</div>
+          <div class="kpi-sub" style="color:var(--warning);" id="kpiSentimentSub">Weighted sentiment score</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Estimated Lives Impacted</div>
+          <div class="kpi-val" id="kpiImpact">0</div>
+          <div class="kpi-sub">Network ripple multiplier: 2.4x</div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: ACTION FEED -->
+      <section class="view active" id="view-feed">
+        <div class="two-col">
+          <div>
+            <div class="filter-bar" id="categoryFilters">
+              <button class="chip active" data-cat="All">All Sectors</button>
+              <button class="chip" data-cat="Climate & Water">Climate &amp; Water</button>
+              <button class="chip" data-cat="Food Security">Food Security</button>
+              <button class="chip" data-cat="Urban Mobility">Urban Mobility</button>
+              <button class="chip" data-cat="Digital Equity">Digital Equity</button>
+              <button class="chip" data-cat="Public Health">Public Health</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:0.86rem; color:var(--text-secondary);" id="feedCountLabel">Showing all initiatives</span>
+              <select id="sortSelect" style="width:auto;">
+                <option value="match">Sort by: Best Skill Match</option>
+                <option value="urgency">Sort by: Highest Urgency</option>
+                <option value="amplifies">Sort by: Most Amplified</option>
+                <option value="newest">Sort by: Newest</option>
+              </select>
+            </div>
+            <div class="feed-list" id="feedList"></div>
+          </div>
+
+          <!-- Right Analytics & Matchmaker Sidebar -->
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">🧠 Bottleneck Detector</span>
+                <span class="pill accent">Real-Time</span>
+              </div>
+              <div id="bottleneckList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">🏆 Top Changemakers</span>
+              </div>
+              <div id="leaderboardList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INTERACTIVE SOCIAL NETWORK GRAPH -->
+      <section class="view" id="view-network">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Interactive Social &amp; Problem-Solving Network</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">
+                  Click any node to inspect connections, drag nodes to explore clusters, or connect directly.
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-sm" id="reheatGraphBtn">⟳ Re-cluster</button>
+                <select id="graphFilterSelect" style="width:auto; padding:5px 10px;">
+                  <option value="All">All Nodes</option>
+                  <option value="issue">Problems Only</option>
+                  <option value="person">People Only</option>
+                  <option value="skill">Skills Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="network-canvas-box">
+              <canvas id="networkCanvas"></canvas>
+            </div>
+            <div style="display:flex; gap:16px; margin-top:12px; font-size:0.8rem; color:var(--text-secondary); flex-wrap:wrap;">
+              <span>🔵 People (Changemakers)</span>
+              <span>🔴 Real-World Issues</span>
+              <span>🟢 Core Skills / Resources</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Node Inspector</span>
+              <span class="pill" id="inspectorTypeBadge">Select a node</span>
+            </div>
+            <div id="nodeInspectorContent">
+              <p style="color:var(--text-secondary); font-size:0.9rem;">
+                Click on any circle in the network graph to analyze its centrality, degree connections, skill gaps, and collaboration options.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SOCIAL ANALYTICS DASHBOARD -->
+      <section class="view" id="view-analytics">
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Sector Problem Distribution &amp; Urgency</span>
+              <span class="pill">Live Breakdown</span>
+            </div>
+            <div class="canvas-box"><canvas id="chartSector"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Skill Supply vs. Demand Gap</span>
+              <span class="pill accent">Resource Match</span>
+            </div>
+            <div class="canvas-box"><canvas id="chartSkills"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Resolution Velocity &amp; Mobilization Trend</span>
+              <span class="pill">7-Cycle Pulse</span>
+            </div>
+            <div class="canvas-box"><canvas id="chartTrend"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Community Sentiment &amp; Collaboration Health</span>
+              <span class="pill">NLP Heuristic</span>
+            </div>
+            <div class="canvas-box"><canvas id="chartSentiment"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: IMPACT SIMULATOR -->
+      <section class="view" id="view-simulator">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🧪 Collective Action &amp; Policy Impact Simulator</span>
+              <span class="pill accent">Predictive Model</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+              Adjust resource allocation parameters below to forecast resolution timelines, social network virality, and real-world impact across your active community initiatives.
+            </p>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Active Skilled Volunteers</span>
+                <strong id="simVolVal">45 people</strong>
+              </div>
+              <input type="range" id="simVolunteers" min="5" max="200" value="45" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Micro-Grant / Resource Pool</span>
+                <strong id="simFundVal">$12,000</strong>
+              </div>
+              <input type="range" id="simFunding" min="1000" max="100000" step="1000" value="12000" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Social Network Amplification Rate</span>
+                <strong id="simShareVal">2.2x</strong>
+              </div>
+              <input type="range" id="simVirality" min="10" max="50" value="22" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Cross-Sector Coordination Efficiency</span>
+                <strong id="simEffVal">72%</strong>
+              </div>
+              <input type="range" id="simEfficiency" min="20" max="100" value="72" />
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:20px;">
+              <div class="kpi-card" style="box-shadow:none;">
+                <div class="kpi-label">Projected Weeks</div>
+                <div class="kpi-val" style="font-size:1.4rem;" id="simOutWeeks">6.2</div>
+              </div>
+              <div class="kpi-card" style="box-shadow:none;">
+                <div class="kpi-label">Lives Reached</div>
+                <div class="kpi-val" style="font-size:1.4rem; color:var(--success);" id="simOutLives">4,850</div>
+              </div>
+              <div class="kpi-card" style="box-shadow:none;">
+                <div class="kpi-label">Success Odds</div>
+                <div class="kpi-val" style="font-size:1.4rem; color:var(--accent);" id="simOutProb">84%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Projected 12-Week Impact Curve</span>
+            </div>
+            <div class="canvas-box" style="height:340px;"><canvas id="chartSim"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SQUADS & PROFILE -->
+      <section class="view" id="view-workspace">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🤝 My Action Squads &amp; Live Collaboration Room</span>
+            </div>
+            <div class="form-group">
+              <label>Select Active Squad Channel</label>
+              <select id="squadSelect"></select>
+            </div>
+            <div class="chat-log" id="squadChatLog"></div>
+            <form class="comment-form" id="squadChatForm">
+              <input type="text" id="squadChatInput" placeholder="Coordinate next action, share datasets, or assign tasks..." required />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">⚙️ Edit My Skills &amp; Matchmaker Profile</span>
+            </div>
+            <form id="profileForm">
+              <div class="form-group">
+                <label>Display Name</label>
+                <input type="text" class="input-field" id="profName" required />
+              </div>
+              <div class="form-group">
+                <label>Role / Focus</label>
+                <input type="text" class="input-field" id="profRole" required />
+              </div>
+              <div class="form-group">
+                <label>Your Skills (click to toggle — updates Match % across entire app)</label>
+                <div class="filter-bar" id="skillSelector" style="margin-top:6px;"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile &amp; Recalculate Matches</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Launch New Initiative Modal -->
+  <div class="modal-backdrop" id="newIssueModal">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">🚀 Launch a Real-World Initiative</span>
+        <button class="btn btn-sm" id="closeModalBtn">✕</button>
+      </div>
+      <form id="newIssueForm">
+        <div class="form-group">
+          <label>Initiative Title</label>
+          <input type="text" class="input-field" id="newTitle" placeholder="e.g., Ward 14 Solar Cold-Storage for Surplus Produce" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>Sector</label>
+            <select id="newSector">
+              <option>Climate &amp; Water</option>
+              <option>Food Security</option>
+              <option>Urban Mobility</option>
+              <option>Digital Equity</option>
+              <option>Public Health</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Urgency Level</label>
+            <select id="newUrgency">
+              <option value="High">High (Critical)</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>Location / Community</label>
+            <input type="text" class="input-field" id="newLocation" placeholder="e.g., Bengaluru South" required />
+          </div>
+          <div class="form-group">
+            <label>Target Volunteers Needed</label>
+            <input type="number" class="input-field" id="newTarget" min="3" max="100" value="12" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Required Skills (comma-separated)</label>
+          <input type="text" class="input-field" id="newSkills" placeholder="Data Analytics, IoT Sensors, Logistics" required />
+        </div>
+        <div class="form-group">
+          <label>Problem Statement &amp; Measurable Goal</label>
+          <textarea id="newDesc" rows="3" placeholder="Describe the problem and quantifiable outcome..." required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish to Network</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =========================================================
+    // 1. STATE & SEED DATA (PERSISTED IN LOCALSTORAGE)
+    // =========================================================
+    const ALL_SKILLS = [
+      "Data Analytics", "IoT Sensors", "Logistics", "Solar Tech",
+      "Community Outreach", "GIS Mapping", "Web Dev", "Policy & Legal", "Healthcare"
+    ];
+
+    const DEFAULT_STATE = {
+      theme: "dark",
+      user: {
+        name: "Aarav Kapoor",
+        role: "Civic Data Strategist",
+        skills: ["Data Analytics", "GIS Mapping", "Web Dev"],
+        impactScore: 140
+      },
+      people: [
+        { id: "p1", name: "Aarav Kapoor", role: "Civic Data Strategist", skills: ["Data Analytics", "GIS Mapping", "Web Dev"], score: 140 },
+        { id: "p2", name: "Maya Lin", role: "Hydrology Engineer", skills: ["IoT Sensors", "Solar Tech", "Data Analytics"], score: 215 },
+        { id: "p3", name: "Rohan Verma", role: "Supply Chain Lead", skills: ["Logistics", "Community Outreach"], score: 180 },
+        { id: "p4", name: "Elena Vance", role: "Urban Mobility Planner", skills: ["GIS Mapping", "Policy & Legal"], score: 165 },
+        { id: "p5", name: "Dr. Kabir Sen", role: "Public Health Analyst", skills: ["Healthcare", "Data Analytics", "Community Outreach"], score: 195 }
+      ],
+      issues: [
+        {
+          id: "i1",
+          title: "Urban Heat Island Mapping & Cool-Roof Network",
+          sector: "Climate & Water",
+          urgency: "High",
+          location: "East Metro Corridor",
+          author: "Maya Lin",
+          desc: "Deploying low-cost thermal IoT sensors across dense neighborhoods to identify heat-stressed blocks and prioritize reflective cool-roof coatings for 120 low-income homes.",
+          skillsNeeded: ["IoT Sensors", "GIS Mapping", "Community Outreach"],
+          volunteers: 11,
+          targetVolunteers: 15,
+          amplifies: 48,
+          amplifiedByMe: false,
+          joinedByMe: true,
+          resolved: false,
+          livesImpacted: 1850,
+          createdAt: Date.now() - 86400000 * 3,
+          comments: [
+            { author: "Aarav Kapoor", text: "I uploaded the ward-level satellite surface temp layer to help prioritize blocks." },
+            { author: "Elena Vance", text: "Municipal permit exemptions for cool roofs are approved for Zone B." }
+          ]
+        },
+        {
+          id: "i2",
+          title: "Zero-Waste Hyperlocal Food Rescue Grid",
+          sector: "Food Security",
+          urgency: "High",
+          location: "Central Market District",
+          author: "Rohan Verma",
+          desc: "Connecting 35 wholesale produce markets and catering kitchens with community shelters via real-time route optimization to divert 2.4 tons of edible food weekly.",
+          skillsNeeded: ["Logistics", "Web Dev", "Data Analytics"],
+          volunteers: 9,
+          targetVolunteers: 16,
+          amplifies: 62,
+          amplifiedByMe: false,
+          joinedByMe: false,
+          resolved: false,
+          livesImpacted: 2400,
+          createdAt: Date.now() - 86400000 * 2,
+          comments: [
+            { author: "Dr. Kabir Sen", text: "Added food safety cold-chain checklist for volunteer couriers." }
+          ]
+        },
+        {
+          id: "i3",
+          title: "Solar Micro-Purification Kiosks for Groundwater Contamination",
+          sector: "Climate & Water",
+          urgency: "Medium",
+          location: "Peri-Urban Belt North",
+          author: "Maya Lin",
+          desc: "Installing community-managed solar UV filtration units with real-time TDS telemetry alerts sent to local residents when maintenance is needed.",
+          skillsNeeded: ["Solar Tech", "IoT Sensors", "Policy & Legal"],
+          volunteers: 8,
+          targetVolunteers: 10,
+          amplifies: 34,
+          amplifiedByMe: false,
+          joinedByMe: false,
+          resolved: false,
+          livesImpacted: 1400,
+          createdAt: Date.now() - 86400000 * 5,
+          comments: []
+        },
+        {
+          id: "i4",
+          title: "Safe Last-Mile School Commute & Traffic Blindspot Audit",
+          sector: "Urban Mobility",
+          urgency: "Medium",
+          location: "Westside School Zone",
+          author: "Elena Vance",
+          desc: "Crowdsourcing pedestrian near-miss telemetry and speed data to petition for raised crosswalks and smart signal timing around 6 public schools.",
+          skillsNeeded: ["GIS Mapping", "Policy & Legal", "Data Analytics"],
+          volunteers: 12,
+          targetVolunteers: 12,
+          amplifies: 41,
+          amplifiedByMe: false,
+          joinedByMe: true,
+          resolved: true,
+          livesImpacted: 3100,
+          createdAt: Date.now() - 86400000 * 8,
+          comments: [
+            { author: "Elena Vance", text: "Milestone hit! City traffic board approved 4 raised crossings based on our GIS report." }
+          ]
+        },
+        {
+          id: "i5",
+          title: "Offline-First Digital Literacy & Telehealth Hubs",
+          sector: "Digital Equity",
+          urgency: "Low",
+          location: "Riverbank Ward 9",
+          author: "Dr. Kabir Sen",
+          desc: "Repurposing donated laptops into solar-charged local mesh kiosks providing vernacular healthcare guidance and job-skill modules.",
+          skillsNeeded: ["Web Dev", "Healthcare", "Community Outreach"],
+          volunteers: 5,
+          targetVolunteers: 14,
+          amplifies: 27,
+          amplifiedByMe: false,
+          joinedByMe: false,
+          resolved: false,
+          livesImpacted: 920,
+          createdAt: Date.now() - 86400000 * 1,
+          comments: []
+        }
+      ],
+      squadChats: {
+        "i1": [
+          { sender: "Maya Lin", text: "Welcome to the Cool-Roof Squad! We just received 18 thermal sensors.", me: false },
+          { sender: "Aarav Kapoor", text: "Awesome — I'll map the sensor coordinates onto the Ward 4 heatmap tonight.", me: true }
+        ],
+        "i4": [
+          { sender: "Elena Vance", text: "Crosswalk audit report is finalized. Thanks everyone for the GIS annotations!", me: false }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "civicpulse_v1_state";
+    let state = loadState();
+    let activeCategory = "All";
+    let activeView = "feed";
+    let selectedNodeId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================
+    // 2. ANALYTICS & MATCHMAKER ENGINE
+    // =========================================================
+    function calcSkillMatch(issue) {
+      if (!issue.skillsNeeded.length) return 50;
+      const mySkills = new Set(state.user.skills.map(s => s.toLowerCase()));
+      let hits = 0;
+      issue.skillsNeeded.forEach(s => {
+        if (mySkills.has(s.toLowerCase())) hits++;
+      });
+      return Math.round(35 + (hits / issue.skillsNeeded.length) * 65);
+    }
+
+    function computeAnalytics() {
+      const total = state.issues.length;
+      const resolved = state.issues.filter(i => i.resolved).length;
+      const totalVols = state.issues.reduce((sum, i) => sum + i.volunteers, 0);
+      const totalLives = state.issues.reduce((sum, i) => sum + i.livesImpacted, 0);
+
+      const urgencyWeights = { High: 95, Medium: 62, Low: 32 };
+      const activeIssues = state.issues.filter(i => !i.resolved);
+      const avgUrgency = activeIssues.length
+        ? Math.round(activeIssues.reduce((s, i) => s + (urgencyWeights[i.urgency] || 50), 0) / activeIssues.length)
+        : 0;
+
+      // Skill supply vs demand
+      const demand = {};
+      const supply = {};
+      ALL_SKILLS.forEach(s => { demand[s] = 0; supply[s] = 0; });
+      state.issues.filter(i => !i.resolved).forEach(i => {
+        i.skillsNeeded.forEach(s => {
+          demand[s] = (demand[s] || 0) + Math.max(1, i.targetVolunteers - i.volunteers);
+        });
+      });
+      state.people.forEach(p => {
+        p.skills.forEach(s => {
+          supply[s] = (supply[s] || 0) + 3;
+        });
+      });
+
+      // Bottlenecks
+      const bottlenecks = [];
+      state.issues.filter(i => !i.resolved).forEach(i => {
+        const ratio = i.volunteers / i.targetVolunteers;
+        if (i.urgency === "High" && ratio < 0.7) {
+          bottlenecks.push({
+            type: "warn",
+            text: `Critical Staffing Gap: "${i.title}" is at ${Math.round(ratio * 100)}% capacity (${i.targetVolunteers - i.volunteers} volunteers needed).`
+          });
+        }
+      });
+
+      const biggestGapSkill = Object.keys(demand).sort((a, b) => (demand[b] - supply[b]) - (demand[a] - supply[a]))[0];
+      if (biggestGapSkill && demand[biggestGapSkill] > supply[biggestGapSkill]) {
+        bottlenecks.push({
+          type: "info",
+          text: `Network Skill Deficit: "${biggestGapSkill}" has high demand (${demand[biggestGapSkill]} slots) vs supply (${supply[biggestGapSkill]}).`
+        });
+      }
+      if (resolved > 0) {
+        bottlenecks.push({
+          type: "good",
+          text: `Momentum Alert: ${resolved} initiative(s) hit 100% completion, boosting regional civic trust.`
+        });
+      }
+
+      return { total, resolved, totalVols, totalLives, avgUrgency, demand, supply, bottlenecks };
+    }
+
+    // =========================================================
+    // 3. RENDER UI: KPIS, FEED, SIDEBAR, WORKSPACE
+    // =========================================================
+    function renderAll() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+
+      // Sidebar profile
+      const initials = state.user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("userAvatar").textContent = initials;
+      document.getElementById("userNameDisplay").textContent = state.user.name;
+      document.getElementById("userRoleDisplay").textContent = state.user.role;
+      document.getElementById("userScoreDisplay").textContent = state.user.impactScore;
+
+      document.getElementById("sidebarSkills").innerHTML = state.user.skills
+        .map(s => `<span class="pill accent">${escapeHtml(s)}</span>`).join("");
+
+      // Sync user into people array
+      const mePerson = state.people.find(p => p.id === "p1");
+      if (mePerson) {
+        mePerson.name = state.user.name;
+        mePerson.role = state.user.role;
+        mePerson.skills = [...state.user.skills];
+        mePerson.score = state.user.impactScore;
+      }
+
+      const analytics = computeAnalytics();
+      document.getElementById("kpiTotal").textContent = analytics.total;
+      document.getElementById("kpiResolvedSub").textContent = `${analytics.resolved} resolved this cycle`;
+      document.getElementById("kpiVolunteers").textContent = analytics.totalVols;
+      document.getElementById("kpiUrgency").textContent = `${analytics.avgUrgency}%`;
+      document.getElementById("kpiImpact").textContent = analytics.totalLives.toLocaleString();
+
+      const joinedCount = state.issues.filter(i => i.joinedByMe).length;
+      document.getElementById("badgeFeedCount").textContent = state.issues.length;
+      document.getElementById("badgeSquads").textContent = joinedCount;
+
+      renderFeed(analytics);
+      renderWorkspace();
+      rebuildGraphData();
+      if (activeView === "analytics") renderAnalyticsCharts();
+      if (activeView === "simulator") renderSimulator();
+    }
+
+    function renderFeed(analytics) {
+      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      const sortMode = document.getElementById("sortSelect").value;
+
+      let list = state.issues.filter(i => {
+        const catOk = activeCategory === "All" || i.sector === activeCategory;
+        const text = `${i.title} ${i.desc} ${i.location} ${i.author} ${i.skillsNeeded.join(" ")}`.toLowerCase();
+        const searchOk = !q || text.includes(q);
+        return catOk && searchOk;
+      });
+
+      const urgScore = { High: 3, Medium: 2, Low: 1 };
+      list.sort((a, b) => {
+        if (sortMode === "match") return calcSkillMatch(b) - calcSkillMatch(a);
+        if (sortMode === "urgency") return urgScore[b.urgency] - urgScore[a.urgency];
+        if (sortMode === "amplifies") return b.amplifies - a.amplifies;
+        return b.createdAt - a.createdAt;
+      });
+
+      document.getElementById("feedCountLabel").textContent = `Showing ${list.length} of ${state.issues.length} initiatives`;
+
+      const feedEl = document.getElementById("feedList");
+      if (!list.length) {
+        feedEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-secondary);">No matching initiatives found. Try clearing filters or launch a new one!</div>`;
+      } else {
+        feedEl.innerHTML = list.map(issue => {
+          const matchPct = calcSkillMatch(issue);
+          const pct = Math.min(100, Math.round((issue.volunteers / issue.targetVolunteers) * 100));
+          const urgClass = issue.urgency === "High" ? "badge-high" : issue.urgency === "Medium" ? "badge-med" : "badge-low";
+          return `
+            <article class="issue-card" data-id="${issue.id}">
+              <div class="issue-meta">
+                <div class="author-info">
+                  <div class="avatar" style="width:32px; height:32px; font-size:0.75rem; background:linear-gradient(135deg,#6366f1,#ec4899);">
+                    ${escapeHtml(issue.author.split(" ").map(x=>x[0]).join("").slice(0,2))}
+                  </div>
+                  <div>
+                    <div style="font-size:0.85rem; font-weight:600;">${escapeHtml(issue.author)}</div>
+                    <div style="font-size:0.74rem; color:var(--text-muted);">📍 ${escapeHtml(issue.location)}</div>
+                  </div>
+                </div>
+                <div class="tag-row">
+                  <span class="badge badge-match">${matchPct}% Skill Match</span>
+                  <span class="badge badge-cat">${escapeHtml(issue.sector)}</span>
+                  <span class="badge ${urgClass}">${escapeHtml(issue.urgency)}</span>
+                  ${issue.resolved ? `<span class="badge badge-low">✓ Resolved</span>` : ""}
+                </div>
+              </div>
+
+              <h3 class="issue-title">${escapeHtml(issue.title)}</h3>
+              <p class="issue-desc">${escapeHtml(issue.desc)}</p>
+
+              <div class="skill-pills" style="margin-bottom:12px;">
+                ${issue.skillsNeeded.map(s => {
+                  const has = state.user.skills.includes(s);
+                  return `<span class="pill ${has ? "accent" : ""}">${has ? "✓ " : ""}${escapeHtml(s)}</span>`;
+                }).join("")}
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary);">
+                <span>Squad Capacity: <strong>${issue.volunteers}/${issue.targetVolunteers}</strong> changemakers</span>
+                <span>Est. Impact: <strong>${issue.livesImpacted.toLocaleString()}</strong> residents</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+              <div class="issue-actions">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-sm ${issue.amplifiedByMe ? "btn-primary" : ""}" onclick="toggleAmplify('${issue.id}')">
+                    📣 Amplify (${issue.amplifies})
+                  </button>
+                  <button class="btn btn-sm ${issue.joinedByMe ? "btn-success" : ""}" onclick="toggleJoin('${issue.id}')">
+                    ${issue.joinedByMe ? "✓ In Squad" : "+ Join Squad"}
+                  </button>
+                  <button class="btn btn-sm" onclick="toggleComments('${issue.id}')">
+                    💬 Discuss (${issue.comments.length})
+                  </button>
+                </div>
+                ${!issue.resolved ? `<button class="btn btn-sm" onclick="markResolved('${issue.id}')">✔ Mark Milestone Done</button>` : ""}
+              </div>
+
+              <div class="comments-box" id="comments-${issue.id}">
+                ${issue.comments.map(c => `
+                  <div class="comment-item">
+                    <strong>${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}
+                  </div>
+                `).join("")}
+                <form class="comment-form" onsubmit="addComment(event, '${issue.id}')">
+                  <input type="text" placeholder="Propose a data source, resource, or micro-solution..." required />
+                  <button type="submit" class="btn btn-sm btn-primary">Post</button>
+                </form>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Bottlenecks
+      document.getElementById("bottleneckList").innerHTML = analytics.bottlenecks.length
+        ? analytics.bottlenecks.map(b => `<div class="insight-item ${b.type}">${escapeHtml(b.text)}</div>`).join("")
+        : `<div class="insight-item good">All active initiatives are balanced and adequately staffed!</div>`;
+
+      // Leaderboard
+      const sortedPeople = [...state.people].sort((a, b) => b.score - a.score);
+      document.getElementById("leaderboardList").innerHTML = sortedPeople.map((p, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:0.88rem; font-weight:600;">#${idx + 1} ${escapeHtml(p.name)}</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);">${escapeHtml(p.role)}</div>
+          </div>
+          <span class="pill accent">${p.score} pts</span>
+        </div>
+      `).join("");
+    }
+
+    // Feed Actions
+    window.toggleAmplify = function(id) {
+      const issue = state.issues.find(i => i.id === id);
+      if (!issue) return;
+      issue.amplifiedByMe = !issue.amplifiedByMe;
+      issue.amplifies += issue.amplifiedByMe ? 1 : -1;
+      state.user.impactScore += issue.amplifiedByMe ? 5 : -5;
+      saveState();
+      renderAll();
+      showToast(issue.amplifiedByMe ? "Initiative amplified across network (+5 pts)" : "Amplification removed");
+    };
+
+    window.toggleJoin = function(id) {
+      const issue = state.issues.find(i => i.id === id);
+      if (!issue) return;
+      issue.joinedByMe = !issue.joinedByMe;
+      issue.volunteers = Math.max(0, issue.volunteers + (issue.joinedByMe ? 1 : -1));
+      state.user.impactScore += issue.joinedByMe ? 25 : -25;
+      if (issue.joinedByMe && !state.squadChats[id]) {
+        state.squadChats[id] = [{ sender: issue.author, text: `Glad to have you on board for "${issue.title}"!`, me: false }];
+      }
+      saveState();
+      renderAll();
+      showToast(issue.joinedByMe ? `Joined "${issue.title}" squad (+25 pts)` : "Left squad");
+    };
+
+    window.markResolved = function(id) {
+      const issue = state.issues.find(i => i.id === id);
+      if (!issue) return;
+      issue.resolved = true;
+      issue.volunteers = Math.max(issue.volunteers, issue.targetVolunteers);
+      state.user.impactScore += 40;
+      saveState();
+      renderAll();
+      showToast(`Milestone completed! "${issue.title}" marked resolved (+40 pts)`);
+    };
+
+    window.toggleComments = function(id) {
+      const box = document.getElementById(`comments-${id}`);
+      if (box) box.classList.toggle("open");
+    };
+
+    window.addComment = function(e, id) {
+      e.preventDefault();
+      const input = e.target.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
+      const issue = state.issues.find(i => i.id === id);
+      issue.comments.push({ author: state.user.name, text });
+      state.user.impactScore += 10;
+      saveState();
+      renderAll();
+      document.getElementById(`comments-${id}`).classList.add("open");
+      showToast("Insight posted (+10 pts)");
+    };
+
+    // =========================================================
+    // 4. SQUADS & PROFILE WORKSPACE
+    // =========================================================
+    function renderWorkspace() {
+      const joined = state.issues.filter(i => i.joinedByMe);
+      const select = document.getElementById("squadSelect");
+      const prevVal = select.value;
+
+      if (!joined.length) {
+        select.innerHTML = `<option value="">Join an initiative squad from the Feed first</option>`;
+        document.getElementById("squadChatLog").innerHTML = `<div style="color:var(--text-secondary); font-size:0.86rem;">You haven't joined any squads yet. Click "+ Join Squad" on any initiative to unlock its collaboration channel.</div>`;
+      } else {
+        select.innerHTML = joined.map(i => `<option value="${i.id}">${escapeHtml(i.title)}</option>`).join("");
+        if (joined.some(i => i.id === prevVal)) select.value = prevVal;
+        renderSquadChat();
+      }
+
+      document.getElementById("profName").value = state.user.name;
+      document.getElementById("profRole").value = state.user.role;
+      document.getElementById("skillSelector").innerHTML = ALL_SKILLS.map(skill => {
+        const active = state.user.skills.includes(skill);
+        return `<button type="button" class="chip ${active ? "active" : ""}" onclick="toggleUserSkill('${skill}')">${active ? "✓ " : ""}${skill}</button>`;
+      }).join("");
+    }
+
+    window.toggleUserSkill = function(skill) {
+      const idx = state.user.skills.indexOf(skill);
+      if (idx >= 0) {
+        if (state.user.skills.length === 1) return showToast("Keep at least 1 skill selected.");
+        state.user.skills.splice(idx, 1);
+      } else {
+        state.user.skills.push(skill);
+      }
+      saveState();
+      renderAll();
+    };
+
+    function renderSquadChat() {
+      const squadId = document.getElementById("squadSelect").value;
+      const logEl = document.getElementById("squadChatLog");
+      if (!squadId) return;
+      const msgs = state.squadChats[squadId] || [];
+      logEl.innerHTML = msgs.map(m => `
+        <div class="chat-msg ${m.me ? "me" : ""}">
+          <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:2px;">${escapeHtml(m.sender)}</div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>
+      `).join("");
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    document.getElementById("squadSelect").addEventListener("change", renderSquadChat);
+
+    document.getElementById("squadChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const squadId = document.getElementById("squadSelect").value;
+      if (!squadId) return showToast("Join a squad first!");
+      const input = document.getElementById("squadChatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!state.squadChats[squadId]) state.squadChats[squadId] = [];
+      state.squadChats[squadId].push({ sender: state.user.name, text, me: true });
+      input.value = "";
+      saveState();
+      renderSquadChat();
+
+      // Smart simulated collaborator reply
+      const issue = state.issues.find(i => i.id === squadId);
+      setTimeout(() => {
+        if (!state.squadChats[squadId]) return;
+        const replyAuthor = issue ? issue.author : "Maya Lin";
+        if (replyAuthor !== state.user.name) {
+          state.squadChats[squadId].push({
+            sender: replyAuthor,
+            text: `Logged that update! Syncing "${text.slice(0, 38)}${text.length > 38 ? "..." : ""}" with our field telemetry sheet.`,
+            me: false
+          });
+          saveState();
+          renderSquadChat();
+        }
+      }, 650);
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.user.name = document.getElementById("profName").value.trim() || state.user.name;
+      state.user.role = document.getElementById("profRole").value.trim() || state.user.role;
+      saveState();
+      renderAll();
+      showToast("Profile & skill matches updated!");
+    });
+
+    // =========================================================
+    // 5. INTERACTIVE SOCIAL GRAPH (HTML5 CANVAS FORCE ENGINE)
+    // =========================================================
+    let graphNodes = [];
+    let graphEdges = [];
+    let draggedNode = null;
+    let hoveredNode = null;
+    let graphAnimFrame = null;
+
+    function rebuildGraphData() {
+      const prevPos = {};
+      graphNodes.forEach(n => { prevPos[n.id] = { x: n.x, y: n.y }; });
+
+      graphNodes = [];
+      graphEdges = [];
+      const skillSet = new Set();
+
+      state.people.forEach((p, idx) => {
+        const prev = prevPos[p.id];
+        graphNodes.push({
+          id: p.id, type: "person", label: p.name, sub: p.role, data: p,
+          r: 16, color: "#38bdf8",
+          x: prev ? prev.x : 180 + Math.cos(idx * 1.3) * 140,
+          y: prev ? prev.y : 250 + Math.sin(idx * 1.3) * 140,
+          vx: 0, vy: 0
+        });
+        p.skills.forEach(s => skillSet.add(s));
+      });
+
+      state.issues.forEach((iss, idx) => {
+        const prev = prevPos[iss.id];
+        graphNodes.push({
+          id: iss.id, type: "issue", label: iss.title.slice(0, 26) + (iss.title.length > 26 ? "…" : ""), sub: iss.sector, data: iss,
+          r: iss.urgency === "High" ? 20 : 16, color: iss.resolved ? "#34d399" : "#fb7185",
+          x: prev ? prev.x : 380 + Math.cos(idx * 1.1) * 160,
+          y: prev ? prev.y : 250 + Math.sin(idx * 1.1) * 160,
+          vx: 0, vy: 0
+        });
+        iss.skillsNeeded.forEach(s => skillSet.add(s));
+      });
+
+      Array.from(skillSet).forEach((s, idx) => {
+        const sid = "s_" + s;
+        const prev = prevPos[sid];
+        graphNodes.push({
+          id: sid, type: "skill", label: s, sub: "Core Skill", data: s,
+          r: 12, color: "#34d399",
+          x: prev ? prev.x : 280 + Math.cos(idx * 0.8) * 180,
+          y: prev ? prev.y : 250 + Math.sin(idx * 0.8) * 180,
+          vx: 0, vy: 0
+        });
+      });
+
+      // Edges: person -> skill, issue -> skill, person -> issue (author or joined)
+      state.people.forEach(p => {
+        p.skills.forEach(s => graphEdges.push({ source: p.id, target: "s_" + s }));
+      });
+      state.issues.forEach(iss => {
+        iss.skillsNeeded.forEach(s => graphEdges.push({ source: iss.id, target: "s_" + s }));
+        const auth = state.people.find(p => p.name === iss.author);
+        if (auth) graphEdges.push({ source: auth.id, target: iss.id });
+        if (iss.joinedByMe) graphEdges.push({ source: "p1", target: iss.id });
+      });
+
+      document.getElementById("badgeGraphNodes").textContent = graphNodes.length;
+    }
+
+    function stepAndDrawGraph() {
+      const canvas = document.getElementById("networkCanvas");
+      if (!canvas || activeView !== "network") return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      const W = rect.width;
+      const H = rect.height;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const filterType = document.getElementById("graphFilterSelect").value;
+      const visibleNodes = graphNodes.filter(n => filterType === "All" || n.type === filterType);
+      const visibleIds = new Set(visibleNodes.map(n => n.id));
+      const nodeMap = {};
+      visibleNodes.forEach(n => nodeMap[n.id] = n);
+
+      // Simple force-directed physics
+      for (let i = 0; i < visibleNodes.length; i++) {
+        const a = visibleNodes[i];
+        // Center pull
+        a.vx += (W / 2 - a.x) * 0.0022;
+        a.vy += (H / 2 - a.y) * 0.0022;
+
+        for (let j = i + 1; j < visibleNodes.length; j++) {
+          const b = visibleNodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const distSq = dx * dx + dy * dy + 0.1;
+          if (distSq < 19000) {
+            const f = 220 / distSq;
+            a.vx += dx * f;
+            a.vy += dy * f;
+            b.vx -= dx * f;
+            b.vy -= dy * f;
+          }
+        }
+      }
+
+      // Edge springs
+      graphEdges.forEach(e => {
+        if (!visibleIds.has(e.source) || !visibleIds.has(e.target)) return;
+        const a = nodeMap[e.source];
+        const b = nodeMap[e.target];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = (dist - 105) * 0.015;
+        a.vx += (dx / dist) * force;
+        a.vy += (dy / dist) * force;
+        b.vx -= (dx / dist) * force;
+        b.vy -= (dy / dist) * force;
+      });
+
+      visibleNodes.forEach(n => {
+        if (n !== draggedNode) {
+          n.vx *= 0.84;
+          n.vy *= 0.84;
+          n.x = Math.max(30, Math.min(W - 30, n.x + n.vx));
+          n.y = Math.max(30, Math.min(H - 30, n.y + n.vy));
+        }
+      });
+
+      // Draw edges
+      const isDark = state.theme === "dark";
+      graphEdges.forEach(e => {
+        if (!visibleIds.has(e.source) || !visibleIds.has(e.target)) return;
+        const a = nodeMap[e.source];
+        const b = nodeMap[e.target];
+        const isHighlighted = selectedNodeId && (a.id === selectedNodeId || b.id === selectedNodeId);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = isHighlighted
+          ? "rgba(56, 189, 248, 0.85)"
+          : (isDark ? "rgba(148,163,184,0.18)" : "rgba(15,23,42,0.14)");
+        ctx.lineWidth = isHighlighted ? 2.2 : 1;
+        ctx.stroke();
+      });
+
+      // Draw nodes
+      visibleNodes.forEach(n => {
+        const active = n.id === selectedNodeId || n === hoveredNode;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, active ? n.r + 3 : n.r, 0, Math.PI * 2);
+        ctx.fillStyle = n.color;
+        ctx.fill();
+        if (active) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = isDark ? "#ffffff" : "#0f172a";
+          ctx.stroke();
+        }
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
+        ctx.textAlign = "center";
+        ctx.fillText(n.label, n.x, n.y + n.r + 14);
+      });
+
+      graphAnimFrame = requestAnimationFrame(stepAndDrawGraph);
+    }
+
+    function initGraphInteractions() {
+      const canvas = document.getElementById("networkCanvas");
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+      const hitTest = (x, y) => {
+        const filterType = document.getElementById("graphFilterSelect").value;
+        return graphNodes.find(n => (filterType === "All" || n.type === filterType) && Math.hypot(n.x - x, n.y - y) <= n.r + 6);
+      };
+
+      canvas.addEventListener("mousedown", (e) => {
+        const p = getPos(e);
+        const node = hitTest(p.x, p.y);
+        if (node) {
+          draggedNode = node;
+          selectedNodeId = node.id;
+          inspectNode(node);
+        }
+      });
+      canvas.addEventListener("mousemove", (e) => {
+        const p = getPos(e);
+        if (draggedNode) {
+          draggedNode.x = p.x;
+          draggedNode.y = p.y;
+        } else {
+          hoveredNode = hitTest(p.x, p.y);
+          canvas.style.cursor = hoveredNode ? "pointer" : "default";
+        }
+      });
+      window.addEventListener("mouseup", () => { draggedNode = null; });
+      document.getElementById("reheatGraphBtn").addEventListener("click", () => {
+        graphNodes.forEach(n => { n.vx += (Math.random() - 0.5) * 28; n.vy += (Math.random() - 0.5) * 28; });
+      });
+    }
+
+    function inspectNode(node) {
+      const badge = document.getElementById("inspectorTypeBadge");
+      const box = document.getElementById("nodeInspectorContent");
+      const degree = graphEdges.filter(e => e.source === node.id || e.target === node.id).length;
+
+      badge.textContent = node.type.toUpperCase();
+      if (node.type === "issue") {
+        const iss = node.data;
+        box.innerHTML = `
+          <h4 style="margin-bottom:6px;">${escapeHtml(iss.title)}</h4>
+          <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:12px;">${escapeHtml(iss.desc)}</p>
+          <div class="insight-item">Network Degree Centrality: <strong>${degree} connections</strong></div>
+          <div class="insight-item">Skill Match Score: <strong>${calcSkillMatch(iss)}%</strong></div>
+          <button class="btn btn-primary btn-sm" onclick="toggleJoin('${iss.id}')">${iss.joinedByMe ? "✓ Already in Squad" : "+ Join Initiative Squad"}</button>
+        `;
+      } else if (node.type === "person") {
+        const p = node.data;
+        box.innerHTML = `
+          <h4 style="margin-bottom:4px;">${escapeHtml(p.name)}</h4>
+          <div style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:10px;">${escapeHtml(p.role)}</div>
+          <div class="insight-item">Network Connections: <strong>${degree}</strong> | Impact Score: <strong>${p.score} pts</strong></div>
+          <div class="skill-pills" style="margin-bottom:12px;">${p.skills.map(s => `<span class="pill accent">${escapeHtml(s)}</span>`).join("")}</div>
+          <button class="btn btn-sm btn-primary" onclick="showToast('Connection ping sent to ${escapeHtml(p.name)}!')">🤝 Send Collaboration Ping</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <h4 style="margin-bottom:6px;">Skill Node: ${escapeHtml(node.label)}</h4>
+          <div class="insight-item">Connected to <strong>${degree}</strong> changemakers &amp; open problems across the network.</div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // 6. PURE CANVAS SOCIAL ANALYTICS CHARTS
+    // =========================================================
+    function prepCanvas(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      return { ctx, W: rect.width, H: rect.height, isDark: state.theme === "dark" };
+    }
+
+    function renderAnalyticsCharts() {
+      const analytics = computeAnalytics();
+      drawSectorChart();
+      drawSkillGapChart(analytics);
+      drawTrendChart();
+      drawSentimentChart();
+    }
+
+    function drawSectorChart() {
+      const c = prepCanvas("chartSector");
+      if (!c) return;
+      const { ctx, W, H, isDark } = c;
+      const sectors = ["Climate & Water", "Food Security", "Urban Mobility", "Digital Equity", "Public Health"];
+      const counts = sectors.map(sec => state.issues.filter(i => i.sector === sec).length);
+      const colors = ["#38bdf8", "#fbbf24", "#818cf8", "#34d399", "#fb7185"];
+      const maxVal = Math.max(1, ...counts);
+
+      const padL = 125, padR = 30, padT = 20, padB = 25;
+      const rowH = (H - padT - padB) / sectors.length;
+      ctx.font = "12px Inter, sans-serif";
+
+      sectors.forEach((sec, idx) => {
+        const y = padT + idx * rowH + 10;
+        const barW = ((W - padL - padR) * counts[idx]) / maxVal;
+        ctx.fillStyle = isDark ? "#cbd5e1" : "#334155";
+        ctx.textAlign = "right";
+        ctx.fillText(sec, padL - 12, y + 14);
+
+        ctx.fillStyle = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.07)";
+        ctx.fillRect(padL, y, W - padL - padR, 20);
+
+        ctx.fillStyle = colors[idx];
+        ctx.fillRect(padL, y, Math.max(4, barW), 20);
+
+        ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+        ctx.textAlign = "left";
+        ctx.fillText(`${counts[idx]} active`, padL + Math.max(8, barW) + 8, y + 14);
+      });
+    }
+
+    function drawSkillGapChart(analytics) {
+      const c = prepCanvas("chartSkills");
+      if (!c) return;
+      const { ctx, W, H, isDark } = c;
+      const skills = ALL_SKILLS.slice(0, 6);
+      const maxVal = Math.max(5, ...skills.map(s => Math.max(analytics.demand[s] || 0, analytics.supply[s] || 0)));
+
+      const padL = 40, padB = 50, padT = 30;
+      const groupW = (W - padL - 20) / skills.length;
+
+      // Legend
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(W - 160, 8, 10, 10);
+      ctx.fillStyle = isDark ? "#cbd5e1" : "#334155"; ctx.fillText("Supply", W - 144, 17);
+      ctx.fillStyle = "#fb7185"; ctx.fillRect(W - 90, 8, 10, 10);
+      ctx.fillStyle = isDark ? "#cbd5e1" : "#334155"; ctx.fillText("Demand", W - 74, 17);
+
+      skills.forEach((s, idx) => {
+        const x = padL + idx * groupW + 10;
+        const chartH = H - padT - padB;
+        const supH = ((analytics.supply[s] || 0) / maxVal) * chartH;
+        const demH = ((analytics.demand[s] || 0) / maxVal) * chartH;
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(x, H - padB - supH, 16, supH);
+        ctx.fillStyle = "#fb7185";
+        ctx.fillRect(x + 20, H - padB - demH, 16, demH);
+
+        ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
+        ctx.textAlign = "center";
+        ctx.fillText(s.split(" ")[0], x + 18, H - padB + 18);
+      });
+    }
+
+    function drawTrendChart() {
+      const c = prepCanvas("chartTrend");
+      if (!c) return;
+      const { ctx, W, H, isDark } = c;
+      const labels = ["W1", "W2", "W3", "W4", "W5", "W6", "Now"];
+      const mobilized = [12, 18, 25, 29, 36, 41, state.issues.reduce((s, i) => s + i.volunteers, 0)];
+      const maxVal = Math.max(50, ...mobilized) * 1.15;
+
+      const pad = 40;
+      const stepX = (W - pad * 2) / (labels.length - 1);
+
+      ctx.strokeStyle = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+      for (let g = 0; g <= 4; g++) {
+        const y = pad + ((H - pad * 2) * g) / 4;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      }
+
+      ctx.beginPath();
+      mobilized.forEach((v, idx) => {
+        const x = pad + idx * stepX;
+        const y = H - pad - (v / maxVal) * (H - pad * 2);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      mobilized.forEach((v, idx) => {
+        const x = pad + idx * stepX;
+        const y = H - pad - (v / maxVal) * (H - pad * 2);
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#34d399"; ctx.fill();
+        ctx.font = "11px Inter, sans-serif";
+        ctx.fillStyle = isDark ? "#cbd5e1" : "#334155";
+        ctx.textAlign = "center";
+        ctx.fillText(labels[idx], x, H - 14);
+        ctx.fillText(v, x, y - 10);
+      });
+    }
+
+    function drawSentimentChart() {
+      const c = prepCanvas("chartSentiment");
+      if (!c) return;
+      const { ctx, W, H, isDark } = c;
+      const slices = [
+        { label: "Solution-Oriented", val: 54, color: "#34d399" },
+        { label: "Urgent Mobilization", val: 31, color: "#fbbf24" },
+        { label: "Resource Requests", val: 15, color: "#818cf8" }
+      ];
+      const cx = W * 0.34, cy = H / 2, r = Math.min(W, H) * 0.32;
+      let start = -Math.PI / 2;
+
+      slices.forEach(s => {
+        const angle = (s.val / 100) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, start, start + angle);
+        ctx.arc(cx, cy, r * 0.56, start + angle, start, true);
+        ctx.closePath();
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        start += angle;
+      });
+
+      ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+      ctx.font = "700 16px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("86%", cx, cy + 4);
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
+      ctx.fillText("Constructive", cx, cy + 20);
+
+      // Legend
+      ctx.textAlign = "left";
+      slices.forEach((s, idx) => {
+        const ly = cy - 30 + idx * 30;
+        const lx = W * 0.62;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, ly, 12, 12);
+        ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
+        ctx.font = "12px Inter, sans-serif";
+        ctx.fillText(`${s.label} (${s.val}%)`, lx + 20, ly + 10);
+      });
+    }
+
+    // =========================================================
+    // 7. IMPACT SIMULATOR
+    // =========================================================
+    function renderSimulator() {
+      const vols = +document.getElementById("simVolunteers").value;
+      const funds = +document.getElementById("simFunding").value;
+      const viral = +document.getElementById("simVirality").value / 10;
+      const eff = +document.getElementById("simEfficiency").value / 100;
+
+      document.getElementById("simVolVal").textContent = `${vols} people`;
+      document.getElementById("simFundVal").textContent = `$${funds.toLocaleString()}`;
+      document.getElementById("simShareVal").textContent = `${viral.toFixed(1)}x`;
+      document.getElementById("simEffVal").textContent = `${Math.round(eff * 100)}%`;
+
+      const power = (vols * 1.4 + funds / 900) * eff * (0.7 + viral * 0.25);
+      const weeks = Math.max(1.5, Math.min(24, 180 / Math.max(10, power))).toFixed(1);
+      const lives = Math.round(power * 95);
+      const prob = Math.min(99, Math.round(42 + eff * 32 + Math.min(25, power * 0.28)));
+
+      document.getElementById("simOutWeeks").textContent = weeks;
+      document.getElementById("simOutLives").textContent = lives.toLocaleString();
+      document.getElementById("simOutProb").textContent = `${prob}%`;
+
+      const c = prepCanvas("chartSim");
+      if (!c) return;
+      const { ctx, W, H, isDark } = c;
+      const points = [];
+      for (let w = 0; w <= 12; w++) {
+        const k = 1 - Math.exp(-(w / Number(weeks)) * 2.1);
+        points.push(Math.round(lives * k));
+      }
+      const maxY = Math.max(1000, lives * 1.15);
+      const pad = 44;
+      const stepX = (W - pad * 2) / 12;
+
+      ctx.strokeStyle = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+      for (let g = 0; g <= 4; g++) {
+        const y = pad + ((H - pad * 2) * g) / 4;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      }
+
+      ctx.beginPath();
+      points.forEach((v, w) => {
+        const x = pad + w * stepX;
+        const y = H - pad - (v / maxY) * (H - pad * 2);
+        if (w === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Fill area
+      ctx.lineTo(pad + 12 * stepX, H - pad);
+      ctx.lineTo(pad, H - pad);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.fill();
+
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
+      ctx.textAlign = "center";
+      [0, 3, 6, 9, 12].forEach(w => {
+        ctx.fillText(`Wk ${w}`, pad + w * stepX, H - 15);
+      });
+    }
+
+    ["simVolunteers", "simFunding", "simVirality", "simEfficiency"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderSimulator);
+    });
+
+    // =========================================================
+    // 8. NAVIGATION, FILTERS, MODAL & EVENTS
+    // =========================================================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeView = btn.dataset.view;
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById(`view-${activeView}`).classList.add("active");
+
+        if (activeView === "network") {
+          cancelAnimationFrame(graphAnimFrame);
+          stepAndDrawGraph();
+        } else if (activeView === "analytics") {
+          renderAnalyticsCharts();
+        } else if (activeView === "simulator") {
+          renderSimulator();
+        }
+      });
+    });
+
+    document.querySelectorAll("#categoryFilters .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#categoryFilters .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCategory = chip.dataset.cat;
+        renderFeed(computeAnalytics());
+      });
+    });
+
+    document.getElementById("globalSearch").addEventListener("input", () => renderFeed(computeAnalytics()));
+    document.getElementById("sortSelect").addEventListener("change", () => renderFeed(computeAnalytics()));
+    document.getElementById("graphFilterSelect").addEventListener("change", () => {});
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast("Demo dataset restored!");
+    });
+
+    // Modal controls
+    const modal = document.getElementById("newIssueModal");
+    document.getElementById("openNewIssueBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+    document.getElementById("newIssueForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const skills = document.getElementById("newSkills").value
+        .split(",").map(s => s.trim()).filter(Boolean);
+
+      const newIssue = {
+        id: "i_" + Date.now(),
+        title: document.getElementById("newTitle").value.trim(),
+        sector: document.getElementById("newSector").value,
+        urgency: document.getElementById("newUrgency").value,
+        location: document.getElementById("newLocation").value.trim(),
+        author: state.user.name,
+        desc: document.getElementById("newDesc").value.trim(),
+        skillsNeeded: skills.length ? skills : ["Community Outreach"],
+        volunteers: 1,
+        targetVolunteers: Math.max(3, +document.getElementById("newTarget").value || 10),
+        amplifies: 1,
+        amplifiedByMe: true,
+        joinedByMe: true,
+        resolved: false,
+        livesImpacted: Math.round(500 + Math.random() * 1800),
+        createdAt: Date.now(),
+        comments: []
+      };
+
+      state.issues.unshift(newIssue);
+      state.user.impactScore += 30;
+      state.squadChats[newIssue.id] = [
+        { sender: state.user.name, text: `Initiative launched! Looking for collaborators in ${newIssue.skillsNeeded.join(", ")}.`, me: true }
+      ];
+      saveState();
+      e.target.reset();
+      modal.classList.remove("open");
+      renderAll();
+      showToast("Initiative published to Feed, Network Graph & Analytics (+30 pts)!");
+    });
+
+    window.addEventListener("resize", () => {
+      if (activeView === "analytics") renderAnalyticsCharts();
+      if (activeView === "simulator") renderSimulator();
+    });
+
+    // Boot
+    initGraphInteractions();
+    renderAll();
+  </script>
+</body>
+</html>
